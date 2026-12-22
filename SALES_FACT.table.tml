@@ -1,4 +1,4 @@
-obj_id: sales-fact-cognoss
+obj_id: sales-fact-cognou
 table:
   name: SALES_FACT_git
   db: DB_CASESTUDY
