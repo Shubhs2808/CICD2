@@ -1,0 +1,561 @@
+guid: 922fe07e-085b-400d-96b3-7adc9efb0bbe
+obj_id: SalesModelSpotter-922fe07e
+model:
+  name: Sales Model Spotter
+  description: This sales analytics model combines sales transactions with customer, product, store, salesperson, and date dimensions. It enables analysis of revenue, profit, cost, discount, and quantity sold across customers, products, locations, regions, sales representatives, and time.
+  model_tables:
+  - name: DIMCUSTOMER
+    obj_id: DIMCUSTOMER-67a291fa
+  - name: DIMDATE
+    obj_id: DIMDATE-342f79bf
+  - name: DIMPRODUCT
+    obj_id: DIMPRODUCT-c27d28bd
+  - name: DIMSALESPERSON
+    obj_id: DIMSALESPERSON-2c8998ba
+  - name: DIMSTORE
+    obj_id: DIMSTORE-ce4b58d6
+  - name: FACTSALES
+    joins:
+    - with: DIMCUSTOMER
+      'on': '[FACTSALES::CUSTOMERKEY] = [DIMCUSTOMER::CUSTOMERKEY]'
+      type: RIGHT_OUTER
+      cardinality: MANY_TO_ONE
+    - with: DIMDATE
+      'on': '[FACTSALES::DATEKEY] = [DIMDATE::DATEKEY]'
+      type: INNER
+      cardinality: MANY_TO_ONE
+    - with: DIMPRODUCT
+      'on': '[FACTSALES::PRODUCTKEY] = [DIMPRODUCT::PRODUCTKEY]'
+      type: RIGHT_OUTER
+      cardinality: MANY_TO_ONE
+    - with: DIMSALESPERSON
+      'on': '[FACTSALES::SALESPERSONKEY] = [DIMSALESPERSON::SALESPERSONKEY]'
+      type: RIGHT_OUTER
+      cardinality: MANY_TO_ONE
+    - with: DIMSTORE
+      'on': '[FACTSALES::STOREKEY] = [DIMSTORE::STOREKEY]'
+      type: RIGHT_OUTER
+      cardinality: MANY_TO_ONE
+    obj_id: FACTSALES-e2798659
+  formulas:
+  - id: formula_T_sales
+    name: T_sales
+    expr: sum ( [FACTSALES::SALESAMOUNT] )
+  - id: formula_basedate
+    name: basedate
+    expr: if ( [DIMSTORE::REGION] = 'South' ) then [formula_date1] else if ( [DIMSTORE::REGION] = 'West' ) then [formula_date2] else [DIMDATE::FULLDATE]
+  - id: formula_date1
+    name: date1
+    expr: '[DIMDATE::FULLDATE]'
+  - id: formula_date2
+    name: date2
+    expr: '[DIMDATE::FULLDATE]'
+  columns:
+  - name: City
+    description: City where the customer resides.
+    column_id: DIMCUSTOMER::CITY
+    properties:
+      column_type: ATTRIBUTE
+      index_type: SECURE_SUGGESTIONS
+      synonyms:
+      - Customer city
+      - Customer location
+      - Customer town
+      ai_context: Geographic location identifier capturing the municipal area where customers reside, enabling regional sales analysis and demographic targeting strategies.
+  - name: date1
+    formula_id: formula_date1
+    properties:
+      column_type: ATTRIBUTE
+      index_type: DONT_INDEX
+      calendar: Custom calendar sales
+  - name: date2
+    formula_id: formula_date2
+    properties:
+      column_type: ATTRIBUTE
+      index_type: DONT_INDEX
+  - name: Country
+    description: Country where the customer resides.
+    column_id: DIMCUSTOMER::COUNTRY
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Customer country
+      - Customer nation
+      geo_config:
+        country: true
+      ai_context: National geographic identifier for customer residence location, supporting international market analysis and country-level sales performance tracking.
+  - name: Customerid
+    description: Business identifier assigned to each customer.
+    column_id: DIMCUSTOMER::CUSTOMERID
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Customer number
+      - Client ID
+      ai_context: External business identifier uniquely assigned to each customer for operational tracking and customer relationship management across sales systems.
+  - name: Customerkey
+    description: Surrogate key uniquely identifying a customer record. Used internally for joins.
+    column_id: DIMCUSTOMER::CUSTOMERKEY
+    properties:
+      column_type: MEASURE
+      aggregation: SUM
+      index_type: DONT_INDEX
+      synonyms:
+      - Customer surrogate key
+      - Internal customer key
+      ai_context: Internal surrogate key providing unique customer record identification for data warehouse joins and maintaining referential integrity in analytics.
+  - name: Customersegment
+    description: Segment classification of the customer (for example Consumer, Corporate, or Small Business).
+    column_id: DIMCUSTOMER::CUSTOMERSEGMENT
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Customer type
+      - Segment
+      - Market segment
+      ai_context: Business classification grouping customers into market segments like retail, corporate, or wholesale for targeted sales strategies and analysis.
+  - name: Dateofbirth
+    description: Customer's date of birth.
+    column_id: DIMCUSTOMER::DATEOFBIRTH
+    properties:
+      column_type: ATTRIBUTE
+      index_type: DONT_INDEX
+      synonyms:
+      - DOB
+      - Birth date
+      ai_context: Customer birth date enabling age-based demographic analysis, generational marketing insights, and lifecycle customer segmentation strategies.
+  - name: Customer Firstname
+    description: First name of the customer.
+    column_id: DIMCUSTOMER::FIRSTNAME
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Customer first name
+      - Client first name
+      ai_context: Personal identification field containing the customer's given name for personalized communications and customer service interactions.
+  - name: Gender
+    description: Gender of the customer.
+    column_id: DIMCUSTOMER::GENDER
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Customer gender
+      ai_context: Demographic attribute capturing customer gender classification for market research, product targeting, and gender-based sales analysis.
+  - name: Customer Lastname
+    description: Last name of the customer.
+    column_id: DIMCUSTOMER::LASTNAME
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Customer last name
+      - Client last name
+      ai_context: Family name identifier for customers enabling complete personal identification and supporting customer service and relationship management.
+  - name: State
+    description: State or province where the customer resides.
+    column_id: DIMCUSTOMER::STATE
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Customer state
+      - Customer province
+      ai_context: Administrative regional identifier capturing the state or province of customer residence for territorial sales analysis and regional performance tracking.
+  - name: date
+    description: Calendar date when the sales transaction occurred.
+    column_id: DIMDATE::FULLDATE
+    properties:
+      column_type: ATTRIBUTE
+      index_type: DONT_INDEX
+      synonyms:
+      - Transaction date
+      - Sales date
+      - Order date
+      calendar: synaptics
+      ai_context: Calendar date timestamp recording when sales transactions occurred, enabling temporal analysis and time-based performance tracking.
+  - name: Brand
+    description: Brand name of the product sold.
+    column_id: DIMPRODUCT::BRAND
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Product brand
+      - Manufacturer brand
+      ai_context: Manufacturer or brand name identifier for products sold, enabling brand performance analysis and competitive market positioning insights.
+  - name: Category
+    description: High-level product category.
+    column_id: DIMPRODUCT::CATEGORY
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Product category
+      - Product group
+      ai_context: Top-level product classification grouping merchandise into major categories like home, clothing, electronics for strategic product analysis.
+  - name: Listprice
+    description: Standard listed price of the product before discounts.
+    column_id: DIMPRODUCT::LISTPRICE
+    properties:
+      column_type: MEASURE
+      aggregation: SUM
+      index_type: DONT_INDEX
+      synonyms:
+      - MSRP
+      - Catalog price
+      - Standard price
+      ai_context: Official catalog price of products before any discounts, serving as baseline for pricing analysis and discount strategy evaluation.
+  - name: Productid
+    description: Business identifier assigned to each product.
+    column_id: DIMPRODUCT::PRODUCTID
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Product number
+      - Item ID
+      ai_context: External business identifier uniquely assigned to each product for inventory management and product tracking across sales channels.
+  - name: Productkey
+    description: Surrogate key uniquely identifying a product record. Used internally for joins.
+    column_id: DIMPRODUCT::PRODUCTKEY
+    properties:
+      column_type: MEASURE
+      aggregation: SUM
+      index_type: DONT_INDEX
+      synonyms:
+      - Product surrogate key
+      - Internal product key
+      ai_context: Internal surrogate key providing unique product record identification for data warehouse relationships and analytical query performance.
+  - name: Productname
+    description: Name of the product sold.
+    column_id: DIMPRODUCT::PRODUCTNAME
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Product
+      - Item name
+      - Item
+      ai_context: Descriptive product title providing human-readable identification for merchandise sold, supporting reporting and customer-facing documentation.
+  - name: Standardcost
+    description: Standard cost of the product used to calculate profit.
+    column_id: DIMPRODUCT::STANDARDCOST
+    properties:
+      column_type: MEASURE
+      aggregation: SUM
+      index_type: DONT_INDEX
+      synonyms:
+      - Product cost
+      - Base cost
+      ai_context: Base cost per product unit used for profitability calculations, margin analysis, and financial performance measurement across sales transactions.
+  - name: Subcategory
+    description: Detailed classification within a product category.
+    column_id: DIMPRODUCT::SUBCATEGORY
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Product subcategory
+      - Sub category
+      ai_context: Granular product classification providing detailed categorization within major product groups for precise inventory and sales analysis.
+  - name: Employeeid
+    description: Business identifier assigned to each salesperson.
+    column_id: DIMSALESPERSON::EMPLOYEEID
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Salesperson ID
+      - Sales rep ID
+      ai_context: External business identifier uniquely assigned to each salesperson for performance tracking and commission management across the organization.
+  - name: Firstname
+    description: First name of the salesperson.
+    column_id: DIMSALESPERSON::FIRSTNAME
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Sales rep first name
+      ai_context: Given name of the salesperson responsible for transactions, enabling personal identification and sales team management reporting.
+  - name: Hiredate
+    description: Date when the salesperson was hired.
+    column_id: DIMSALESPERSON::HIREDATE
+    properties:
+      column_type: ATTRIBUTE
+      index_type: DONT_INDEX
+      synonyms:
+      - Hiring date
+      - Employment start date
+      ai_context: Employment start date for salespeople, supporting tenure analysis, performance correlation studies, and human resources management.
+  - name: Lastname
+    description: Last name of the salesperson.
+    column_id: DIMSALESPERSON::LASTNAME
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Sales rep last name
+      ai_context: Family name of the salesperson handling transactions, completing personal identification for sales team tracking and management.
+  - name: Salespersonkey
+    description: Surrogate key uniquely identifying a salesperson record. Used internally for joins.
+    column_id: DIMSALESPERSON::SALESPERSONKEY
+    properties:
+      column_type: MEASURE
+      aggregation: SUM
+      index_type: DONT_INDEX
+      synonyms:
+      - Salesperson surrogate key
+      - Internal salesperson key
+      ai_context: Internal surrogate key uniquely identifying salesperson records for data warehouse joins and maintaining sales performance analytical integrity.
+  - name: Store City
+    description: City where the store is located.
+    column_id: DIMSTORE::CITY
+    properties:
+      column_type: ATTRIBUTE
+      index_type: SECURE_SUGGESTIONS
+      synonyms:
+      - Store location
+      - Branch city
+      ai_context: Municipal location identifier for retail outlets where transactions occur, supporting store-level geographic performance and operational analysis.
+  - name: Store Country
+    description: Country where the store is located.
+    column_id: DIMSTORE::COUNTRY
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Store nation
+      ai_context: National location identifier for retail outlets, enabling country-level store performance analysis and international operations tracking.
+  - name: Region
+    description: Geographic sales region of the store.
+    column_id: DIMSTORE::REGION
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Sales region
+      - Territory
+      - Area
+      ai_context: Territorial sales classification organizing stores into geographic regions like east, west, north, south for regional performance management.
+  - name: Store State
+    description: State or province where the store is located.
+    column_id: DIMSTORE::STATE
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Store province
+      ai_context: Administrative regional location for retail outlets, supporting state-level store performance analysis and territorial sales management.
+  - name: Storeid
+    description: Business identifier assigned to each store.
+    column_id: DIMSTORE::STOREID
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Store number
+      - Branch ID
+      ai_context: External business identifier uniquely assigned to each retail location for operational tracking and store performance management.
+  - name: Storekey
+    description: Surrogate key uniquely identifying a store record. Used internally for joins.
+    column_id: DIMSTORE::STOREKEY
+    properties:
+      column_type: MEASURE
+      aggregation: SUM
+      index_type: DONT_INDEX
+      synonyms:
+      - Store surrogate key
+      - Internal store key
+      ai_context: Internal surrogate key uniquely identifying store records for data warehouse relationships and maintaining store analytics referential integrity.
+  - name: Storename
+    description: Name of the retail store.
+    column_id: DIMSTORE::STORENAME
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Store
+      - Branch
+      - Outlet
+      ai_context: Descriptive retail location title providing human-readable store identification for operational reporting and location-based analysis.
+  - name: Costamount
+    description: Total cost incurred for the sold quantity in the transaction.
+    column_id: FACTSALES::COSTAMOUNT
+    properties:
+      column_type: MEASURE
+      aggregation: SUM
+      index_type: DONT_INDEX
+      synonyms:
+      - Total cost
+      - Cost of goods sold
+      - COGS
+      ai_context: Total expense incurred for sold quantities in transactions, calculated from standard costs and quantities for profitability analysis.
+  - name: Datekey
+    description: Foreign key linking the transaction to the date dimension.
+    column_id: FACTSALES::DATEKEY
+    properties:
+      column_type: MEASURE
+      aggregation: SUM
+      index_type: DONT_INDEX
+      synonyms:
+      - Date surrogate key
+      - Internal date key
+      ai_context: Foreign key establishing relationship between sales transactions and date dimension for temporal analytics and time-based reporting.
+  - name: Discountamount
+    description: Total discount applied to the sales transaction.
+    column_id: FACTSALES::DISCOUNTAMOUNT
+    properties:
+      column_type: MEASURE
+      aggregation: SUM
+      index_type: DONT_INDEX
+      synonyms:
+      - Discount
+      - Markdown
+      - Price reduction
+      ai_context: Total price reduction applied to sales transactions, supporting discount strategy analysis and promotional effectiveness measurement.
+  - name: Ordernumber
+    description: Unique identifier of the sales order or transaction.
+    column_id: FACTSALES::ORDERNUMBER
+    properties:
+      column_type: ATTRIBUTE
+      synonyms:
+      - Order ID
+      - Transaction ID
+      - Invoice number
+      ai_context: Unique transaction identifier distinguishing individual sales orders for operational tracking and customer service reference.
+  - name: Profitamount
+    description: Profit earned on the transaction, calculated as revenue minus cost and discounts.
+    column_id: FACTSALES::PROFITAMOUNT
+    properties:
+      column_type: MEASURE
+      aggregation: SUM
+      index_type: DONT_INDEX
+      synonyms:
+      - Profit
+      - Net profit
+      - Earnings
+      - Margin dollars
+      ai_context: Net earnings calculated as revenue minus costs and discounts, providing direct profitability measurement for transaction-level analysis.
+  - name: Quantity
+    description: Number of units sold in the transaction.
+    column_id: FACTSALES::QUANTITY
+    properties:
+      column_type: MEASURE
+      aggregation: SUM
+      index_type: DONT_INDEX
+      synonyms:
+      - Units sold
+      - Volume
+      - Items sold
+      ai_context: Unit count of products sold per transaction, providing volume metrics for inventory planning and sales performance analysis.
+  - name: Salesamount
+    description: Total revenue generated from the transaction after discounts.
+    column_id: FACTSALES::SALESAMOUNT
+    properties:
+      column_type: MEASURE
+      aggregation: SUM
+      index_type: DONT_INDEX
+      synonyms:
+      - Revenue
+      - Total sales
+      - Sales revenue
+      - Income
+      - Turnover
+      ai_context: Total revenue generated from transactions after discount application, representing actual income received from customer purchases.
+  - name: Saleskey
+    description: Surrogate key uniquely identifying each sales transaction record.
+    column_id: FACTSALES::SALESKEY
+    properties:
+      column_type: MEASURE
+      aggregation: SUM
+      index_type: DONT_INDEX
+      synonyms:
+      - Sales surrogate key
+      - Internal sales key
+      ai_context: Internal surrogate key uniquely identifying each sales transaction record for data warehouse integrity and analytical query performance.
+  - name: Unitprice
+    description: Actual selling price per unit in the transaction.
+    column_id: FACTSALES::UNITPRICE
+    properties:
+      column_type: MEASURE
+      aggregation: SUM
+      index_type: DONT_INDEX
+      synonyms:
+      - Selling price
+      - Price per unit
+      - Unit selling price
+      ai_context: Actual selling price per individual product unit in transactions, reflecting real market pricing and discount effects on list prices.
+  - name: basedate
+    formula_id: formula_basedate
+    properties:
+      column_type: ATTRIBUTE
+      index_type: DONT_INDEX
+  - name: T_sales
+    formula_id: formula_T_sales
+    properties:
+      column_type: MEASURE
+      aggregation: SUM
+      index_type: DONT_INDEX
+  properties:
+    is_bypass_rls: false
+    join_progressive: true
+    spotter_config:
+      is_spotter_enabled: true
+  parameters:
+  - id: 0570a7a4-660f-4d60-a9e6-4f3e2cbe755a
+    name: Comparison Period
+    data_type: CHAR
+    default_value: previousyear
+    list_config:
+      list_choice:
+      - value: previousyear
+        display_name: Previous Year
+      - value: customperiod
+        display_name: Custom Period
+      - value: previousperiod
+        display_name: Previous Period
+    description: Select a standard  comparison period or Custom Period option. List= previousyear, customperiod
+  - id: 9f7d3753-b594-474e-83f8-d1f113b9e602
+    name: Custom Comparison End
+    data_type: DATE
+    default_value: 08/31/2024
+    description: End date of Comparison period, can only be used when Comparison Period='Custom Period'
+  - id: ddfde031-c14a-4ffb-9bcd-2903428a2ece
+    name: Custom Comparison Start
+    data_type: DATE
+    default_value: 08/01/2024
+    description: Starting date of Comparison period, can only be used when Comparison Period='Custom Period'
+  - id: e944ab1e-69ea-4939-8d6c-61d400c61a78
+    name: Custom Reporting End
+    data_type: DATE
+    default_value: 09/30/2024
+    description: End date of reporting period, can only be used when Reporting Period='Custom Period'
+  - id: d5d69320-b852-4463-8580-30a1a4026e7c
+    name: Custom Reporting Start
+    data_type: DATE
+    default_value: 09/01/2024
+    description: Date start of reporting period, can only be used when Reporting Period='Custom Period'
+  - id: 3b3f0c6f-e2f0-4582-96cd-1620994256ec
+    name: Reporting Period
+    data_type: CHAR
+    default_value: thisyear
+    list_config:
+      list_choice:
+      - value: thisyear
+        display_name: This Year
+      - value: thisquarter
+        display_name: This Quarter
+      - value: thismonth
+        display_name: This Month
+      - value: previousyear
+        display_name: Previous Year
+      - value: previousquarter
+        display_name: Previous Quarter
+      - value: previousmonth
+        display_name: Previous Month
+      - value: customperiod
+        display_name: Custom Period
+      - value: thisweek
+        display_name: This Week
+      - value: previousweek
+        display_name: Previous Week
+    description: Select a standard reporting period or Custom Period option
+  - id: 84c64d6f-b561-47d2-9f47-a1af455c7094
+    name: grain select
+    data_type: CHAR
+    default_value: monthly
+    list_config:
+      list_choice:
+      - value: daily
+      - value: weekly
+      - value: monthly
+      - value: yearly
+    description: ''
+  aggregated_models:
+  - id: agg store model
+    obj_id: aggstoremodel-f6483796
