@@ -1,7 +1,7 @@
 guid: 922fe07e-085b-400d-96b3-7adc9efb0bbe
 obj_id: SalesModelSpotter-922fe07e
 model:
-  name: Sales Model Spotter
+  name: Sales Model Spotter_git
   description: This sales analytics model combines sales transactions with customer, product, store, salesperson, and date dimensions. It enables analysis of revenue, profit, cost, discount, and quantity sold across customers, products, locations, regions, sales representatives, and time.
   model_tables:
   - name: DIMCUSTOMER
